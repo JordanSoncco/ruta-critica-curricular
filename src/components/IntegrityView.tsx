@@ -317,8 +317,9 @@ export function IntegrityView({
 
         {/* Right: JSON Curriculum Importer / Portability */}
         <section
+          id="json-importer-section"
           aria-label="Importador y adaptador de mallas JSON"
-          className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+          className="scroll-mt-24 bg-white border border-slate-200 rounded-xl p-5 space-y-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

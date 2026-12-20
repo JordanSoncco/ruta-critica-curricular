@@ -181,11 +181,11 @@ export function CurriculumMap({
         if (a && b) {
           const key = `${from}->${to}`;
           seenPairs.add(key);
-          nextArrows.push({
+            nextArrows.push({
             id: `crit-${key}`,
-            x1: a.right,
+            x1: a.right + 1,
             y1: a.cy,
-            x2: b.left,
+            x2: b.left - 2,
             y2: b.cy,
             kind: 'critical',
           });
@@ -205,9 +205,9 @@ export function CurriculumMap({
               seenPairs.add(key);
               nextArrows.push({
                 id: `pre-${key}`,
-                x1: pRect.right,
+                x1: pRect.right + 1,
                 y1: pRect.cy,
-                x2: targetRect.left,
+                x2: targetRect.left - 2,
                 y2: targetRect.cy,
                 kind: 'prereq',
               });
@@ -223,9 +223,9 @@ export function CurriculumMap({
               seenPairs.add(key);
               nextArrows.push({
                 id: `dep-${key}`,
-                x1: targetRect.right,
+                x1: targetRect.right + 1,
                 y1: targetRect.cy,
-                x2: dRect.left,
+                x2: dRect.left - 2,
                 y2: dRect.cy,
                 kind: 'dependent',
               });
@@ -389,13 +389,14 @@ export function CurriculumMap({
           onScroll={recomputeArrows}
           className="relative overflow-x-auto curriculum-scroll p-4"
         >
-          {/* SVG Dependency Arrows Layer */}
+          {/* SVG Dependency Arrows Layer — strictly beneath cards (z-0) */}
           {arrows.length > 0 && (
             <svg
               aria-hidden="true"
+              data-testid="dependency-arrows-svg"
               width={canvasSize.width}
               height={canvasSize.height}
-              className="pointer-events-none absolute top-0 left-0 z-10 overflow-visible"
+              className="pointer-events-none absolute top-0 left-0 z-0 overflow-visible"
             >
               <defs>
                 <marker
@@ -433,8 +434,15 @@ export function CurriculumMap({
                 </marker>
               </defs>
               {arrows.map((line) => {
-                const dx = Math.max(24, Math.abs(line.x2 - line.x1) * 0.45);
-                const d = `M ${line.x1} ${line.y1} C ${line.x1 + dx} ${line.y1}, ${line.x2 - dx} ${line.y2}, ${line.x2} ${line.y2}`;
+                const spanX = line.x2 - line.x1;
+                const dx =
+                  spanX >= 0
+                    ? Math.max(18, Math.min(90, spanX * 0.42))
+                    : Math.max(36, Math.abs(spanX) * 0.35);
+                const d =
+                  spanX >= 0
+                    ? `M ${line.x1} ${line.y1} C ${line.x1 + dx} ${line.y1}, ${line.x2 - dx} ${line.y2}, ${line.x2} ${line.y2}`
+                    : `M ${line.x1} ${line.y1} C ${line.x1 + 28} ${line.y1 - 36}, ${line.x2 - 28} ${line.y2 - 36}, ${line.x2} ${line.y2}`;
                 const stroke =
                   line.kind === 'critical'
                     ? '#DC2626'
@@ -454,7 +462,7 @@ export function CurriculumMap({
                     fill="none"
                     stroke={stroke}
                     strokeWidth={line.kind === 'critical' ? 2 : 1.75}
-                    strokeOpacity={line.kind === 'critical' ? 0.65 : 0.85}
+                    strokeOpacity={line.kind === 'critical' ? 0.7 : 0.85}
                     strokeDasharray={line.kind === 'prereq' ? '4 3' : undefined}
                     markerEnd={marker}
                   />
@@ -463,8 +471,8 @@ export function CurriculumMap({
             </svg>
           )}
 
-          {/* 10-Cycle Columns */}
-          <div className="relative z-20 flex gap-3.5 min-w-max pb-2">
+          {/* 10-Cycle Columns — strictly above SVG connectors (z-10) */}
+          <div className="relative z-10 flex gap-5 min-w-max pb-2">
             {cycles.map((cycleNum) => {
               const cycleCourses = coursesByCycle.get(cycleNum) ?? [];
               if (cycleCourses.length === 0) return null;
@@ -532,7 +540,7 @@ export function CurriculumMap({
                         statusTextColor = 'text-red-800';
                         slackLabel = 'En ciclo circular';
                       } else if (status === 'approved') {
-                        surfaceClass = 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-300';
+                        surfaceClass = 'bg-emerald-50 border-emerald-200 hover:border-emerald-300';
                         statusTextColor = 'text-emerald-800';
                         slackLabel = 'Aprobado';
                       } else if (status === 'failed') {
@@ -540,11 +548,11 @@ export function CurriculumMap({
                         statusTextColor = 'text-rose-800';
                         slackLabel = metric ? `Desaprob. · h=${metric.slack}` : 'Desaprobado';
                       } else if (metric?.tier === 'critical') {
-                        surfaceClass = 'bg-red-50/75 border-red-300 hover:border-red-400';
+                        surfaceClass = 'bg-red-50 border-red-300 hover:border-red-400';
                         statusTextColor = 'text-red-800';
                         slackLabel = 'Crítico · h=0';
                       } else if (metric?.tier === 'warning') {
-                        surfaceClass = 'bg-amber-50/75 border-amber-300 hover:border-amber-400';
+                        surfaceClass = 'bg-amber-50 border-amber-300 hover:border-amber-400';
                         statusTextColor = 'text-amber-800';
                         slackLabel = 'Riesgo · h=1';
                       } else if (metric) {
@@ -561,10 +569,13 @@ export function CurriculumMap({
                           data-course-code={course.code}
                           onMouseEnter={() => setHoveredCode(course.code)}
                           onMouseLeave={() => setHoveredCode(null)}
-                          className={`rounded-lg border p-2.5 transition-opacity duration-150 ${surfaceClass} ${
-                            dimUnrelated ? 'opacity-30' : 'opacity-100'
-                          }`}
+                          className={`relative z-10 rounded-lg border p-2.5 ${surfaceClass}`}
                         >
+                          <div
+                            className={`transition-opacity duration-150 ${
+                              dimUnrelated ? 'opacity-35' : 'opacity-100'
+                            }`}
+                          >
                           {/* Primary click area selects course for What-If simulation */}
                           <button
                             type="button"
@@ -659,6 +670,7 @@ export function CurriculumMap({
                                 L={metric.remainingLength} · D={metric.directDependents}
                               </span>
                             )}
+                          </div>
                           </div>
                         </article>
                       );

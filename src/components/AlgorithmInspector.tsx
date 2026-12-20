@@ -111,8 +111,8 @@ function InspectorMetricsBody({
               Recomendador de matrícula: Backtracking con poda vs. Fuerza Bruta
             </h3>
             <p className="text-[11px] font-mono tabular-nums text-slate-500">
-              Cursos habilitados n={backtracking.enabledCoursesCount} · Espacio 2ⁿ ={' '}
-              {Math.pow(2, backtracking.enabledCoursesCount).toLocaleString()} combinaciones
+              Cursos habilitados n={backtracking.enabledCoursesCount} ·{' '}
+              {Math.pow(2, backtracking.enabledCoursesCount).toLocaleString()} combinaciones (hojas, 2^n)
             </p>
           </div>
           {backtracking.exactMatchWithBruteForce === true && (
@@ -124,11 +124,11 @@ function InspectorMetricsBody({
         </div>
 
         <div className="p-4 space-y-3">
-          <div className="grid grid-cols-3 gap-2.5 font-mono tabular-nums">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono tabular-nums">
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-              <p className="text-[11px] font-sans text-slate-500">Nodos visitados</p>
+              <p className="text-[11px] font-sans text-slate-500">Nodos visitados (Backtracking)</p>
               <p className="text-sm font-bold text-blue-700">
-                {backtracking.visitedNodes.toLocaleString()}
+                {backtracking.visitedNodes.toLocaleString()} nodos
               </p>
               <p className="text-[10px] text-slate-500">
                 {backtracking.timeMs.toFixed(3)} ms
@@ -137,7 +137,7 @@ function InspectorMetricsBody({
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
               <p className="text-[11px] font-sans text-slate-500">Ramas podadas</p>
               <p className="text-sm font-bold text-slate-900">
-                {backtracking.totalPruned.toLocaleString()}
+                {backtracking.totalPruned.toLocaleString()} podas
               </p>
               <p className="text-[10px] text-slate-500">
                 {backtracking.prunedByCredits} créd · {backtracking.prunedByBound} cota
@@ -145,15 +145,21 @@ function InspectorMetricsBody({
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
               <p className="text-[11px] font-sans text-slate-500">
-                Fuerza bruta {!backtracking.bruteForceEvaluated ? '(teór.)' : ''}
+                Fuerza bruta {!backtracking.bruteForceEvaluated ? '(teór.)' : '(árbol completo)'}
               </p>
-              <p className="text-sm font-bold text-slate-900">
-                {backtracking.bruteForceNodes.toLocaleString()}
+              <p
+                data-testid="brute-force-nodes-label"
+                className="text-sm font-bold text-slate-900 leading-snug"
+              >
+                {backtracking.bruteForceNodes.toLocaleString()}{' '}
+                <span className="font-sans text-[11px] font-semibold text-slate-700">
+                  nodos del árbol (2^(n+1) - 1)
+                </span>
               </p>
-              <p className="text-[10px] text-slate-500">
+              <p className="mt-0.5 text-[10px] text-slate-500">
                 {backtracking.bruteForceTimeMs !== null
-                  ? `${backtracking.bruteForceTimeMs.toFixed(3)} ms`
-                  : 'n > 18 (cota exacta)'}
+                  ? `${backtracking.bruteForceTimeMs.toFixed(3)} ms · frente a ${Math.pow(2, backtracking.enabledCoursesCount).toLocaleString()} hojas (2^n)`
+                  : `n > 18 · frente a ${Math.pow(2, backtracking.enabledCoursesCount).toLocaleString()} hojas (2^n)`}
               </p>
             </div>
           </div>
@@ -161,7 +167,7 @@ function InspectorMetricsBody({
           {/* Visual pruning bar */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-slate-600">Reducción de árbol explorado</span>
+              <span className="text-slate-600">Reducción del árbol explorado (nodos internos + hojas)</span>
               <span className="font-mono tabular-nums font-bold text-emerald-700">
                 {backtracking.reductionPercent.toFixed(2)}% podado
               </span>
@@ -172,9 +178,16 @@ function InspectorMetricsBody({
                 style={{ width: `${visitedBarWidth}%` }}
               />
             </div>
-            <p className="text-[11px] text-slate-500">
-              Barra azul: fracción del árbol que Backtracking realmente visitó frente a la búsqueda
-              exhaustiva.
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Referencia: un árbol binario de decisión de profundidad n={backtracking.enabledCoursesCount} tiene{' '}
+              <strong className="font-mono text-slate-700">
+                {Math.pow(2, backtracking.enabledCoursesCount).toLocaleString()} combinaciones (hojas, 2^n)
+              </strong>{' '}
+              y{' '}
+              <strong className="font-mono text-slate-700">
+                {backtracking.bruteForceNodes.toLocaleString()} nodos del árbol (2^(n+1) - 1)
+              </strong>{' '}
+              en total al contar las llamadas recursivas internas.
             </p>
           </div>
         </div>

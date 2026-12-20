@@ -376,6 +376,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleOpenJsonImporter = useCallback(() => {
+    setActiveView('integridad');
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const section = document.getElementById('json-importer-section');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        const input = document.getElementById('json-curriculum-input');
+        if (input instanceof HTMLTextAreaElement) {
+          input.focus({ preventScroll: true });
+        }
+      }, 60);
+    });
+  }, []);
+
   const handleSelectCourseFromSubView = useCallback((code: string) => {
     setSelectedCourseCode(code);
     setActiveView('malla');
@@ -387,6 +403,7 @@ export default function App() {
       <TopBar
         activeView={activeView}
         onSelectView={handleSelectView}
+        onOpenImportJson={handleOpenJsonImporter}
         onOpenExport={() => setExportModalOpen(true)}
         hasCycleError={!analysis.valid}
       />
@@ -399,7 +416,7 @@ export default function App() {
           totalCredits={analysis.summary.totalCredits}
           totalCycles={totalCycles}
           onSelectCareer={handleSelectCareer}
-          onOpenImportCareer={() => handleSelectView('integridad')}
+          onOpenImportCareer={handleOpenJsonImporter}
           onDeleteCustomCareer={handleDeleteCustomCareer}
         />
 

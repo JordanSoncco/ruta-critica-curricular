@@ -156,7 +156,7 @@ export function CourseSimulatorPanel({
                     </button>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono">
+                <div className="flex flex-col gap-1.5 text-xs font-mono">
                   {selectedCourse.prerequisites.map((preCode) => {
                     const preCourse = courseMap.get(preCode);
                     const preApproved = statuses[preCode] === 'approved';
@@ -165,17 +165,17 @@ export function CourseSimulatorPanel({
                         key={preCode}
                         type="button"
                         onClick={() => onSelectCourse(preCode)}
-                        className={`inline-flex items-center gap-1 hover:underline ${
+                        className={`w-full text-left flex items-start gap-1.5 leading-snug hover:underline ${
                           preApproved ? 'text-emerald-700' : 'text-slate-700'
                         }`}
                       >
-                        <span>{preApproved ? '✓' : '○'}</span>
-                        <span>{preCode}</span>
-                        {preCourse && (
-                          <span className="font-sans text-slate-500 truncate max-w-[140px]">
-                            ({preCourse.name})
-                          </span>
-                        )}
+                        <span className="shrink-0">{preApproved ? '✓' : '○'}</span>
+                        <span className="break-words">
+                          <span className="font-semibold">{preCode}</span>
+                          {preCourse && (
+                            <span className="font-sans text-slate-500"> ({preCourse.name})</span>
+                          )}
+                        </span>
                       </button>
                     );
                   })}
@@ -369,15 +369,15 @@ export function CourseSimulatorPanel({
                             <button
                               type="button"
                               onClick={() => onSelectCourse(dep.code)}
-                              className="w-full text-left flex items-center justify-between gap-2 text-xs py-1 px-2 rounded hover:bg-slate-100 transition-colors"
+                              className="w-full text-left flex items-start justify-between gap-2 text-xs py-1.5 px-2 rounded hover:bg-slate-100 transition-colors"
                             >
-                              <span className="truncate text-slate-800">
+                              <span className="text-slate-800 leading-snug break-words">
                                 <span className="font-mono font-semibold text-slate-900">
                                   {dep.code}
                                 </span>{' '}
                                 {dep.name}
                               </span>
-                              <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                              <span className="font-mono text-[11px] text-slate-500 shrink-0 pt-0.5">
                                 C{ROMAN_CYCLES[dep.cycle - 1] ?? dep.cycle}
                               </span>
                             </button>
@@ -416,19 +416,19 @@ export function CourseSimulatorPanel({
                   <button
                     type="button"
                     onClick={() => onSelectCourse(course.code)}
-                    className="w-full py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-50 rounded px-1 -mx-1 transition-colors"
+                    className="w-full py-2 flex items-start justify-between gap-2 text-left hover:bg-slate-50 rounded px-1 -mx-1 transition-colors"
                   >
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-slate-900 truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-slate-900 leading-snug break-words">
                         <span className="font-mono font-semibold">{course.code}</span> ·{' '}
                         {course.name}
                       </p>
-                      <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                      <p className="mt-0.5 text-[11px] font-mono tabular-nums text-slate-500">
                         {course.credits} cr · h={m.slack} · P={m.score.toFixed(1)}
                       </p>
                     </div>
                     <span
-                      className={`text-[11px] font-medium shrink-0 ${
+                      className={`text-[11px] font-medium shrink-0 pt-0.5 ${
                         m.slack === 0
                           ? 'text-red-700'
                           : m.slack === 1

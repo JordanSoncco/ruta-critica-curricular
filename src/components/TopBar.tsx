@@ -1,10 +1,11 @@
-import { Download } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 
 export type AppView = 'malla' | 'recomendador' | 'integridad' | 'inspector';
 
 interface TopBarProps {
   activeView: AppView;
   onSelectView: (view: AppView) => void;
+  onOpenImportJson: () => void;
   onOpenExport: () => void;
   hasCycleError: boolean;
 }
@@ -19,12 +20,13 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
 export function TopBar({
   activeView,
   onSelectView,
+  onOpenImportJson,
   onOpenExport,
   hasCycleError,
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-6">
         {/* Zone 1: Single-line brand wordmark */}
         <button
           type="button"
@@ -70,8 +72,18 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="shrink-0">
+        {/* Zone 3: Discrete JSON import shortcut + Primary export action */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenImportJson}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            <Upload className="w-3.5 h-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+            <span className="hidden sm:inline">Cargar otra malla (JSON)</span>
+            <span className="sm:hidden">JSON</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenExport}
