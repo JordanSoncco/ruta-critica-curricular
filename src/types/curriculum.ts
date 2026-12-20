@@ -2,6 +2,12 @@ export type CourseArea = 'General' | 'Específico' | 'Especialidad';
 
 export type CourseStatus = 'pending' | 'approved' | 'failed';
 
+export interface ElectiveOption {
+  code: string;
+  name: string;
+  prerequisites: string[];
+}
+
 export interface Course {
   code: string;
   name: string;
@@ -9,6 +15,11 @@ export interface Course {
   credits: number;
   area: CourseArea;
   prerequisites: string[];
+  electiveGroup?: {
+    id: string;
+    label: string;
+    options: ElectiveOption[];
+  };
 }
 
 export interface CurriculumDataset {
@@ -16,6 +27,8 @@ export interface CurriculumDataset {
   name: string;
   institution: string;
   planPeriod: string;
+  planVersion?: string;
+  isOfficial?: boolean;
   courses: Course[];
 }
 

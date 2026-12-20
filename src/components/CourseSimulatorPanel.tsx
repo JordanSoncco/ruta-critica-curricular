@@ -21,6 +21,7 @@ interface CourseSimulatorPanelProps {
   onSelectCourse: (code: string) => void;
   onSetCourseStatus: (code: string, status: CourseStatus) => void;
   onApprovePrerequisites: (code: string) => void;
+  onSelectElective: (groupId: string, optionCode: string) => void;
   onGoToRecommender: () => void;
 }
 
@@ -33,6 +34,7 @@ export function CourseSimulatorPanel({
   onSelectCourse,
   onSetCourseStatus,
   onApprovePrerequisites,
+  onSelectElective,
   onGoToRecommender,
 }: CourseSimulatorPanelProps) {
   const courseMap = new Map(courses.map((c) => [c.code, c]));
@@ -109,6 +111,35 @@ export function CourseSimulatorPanel({
                 ))}
               </div>
             </div>
+
+            {/* Elective Option Switcher when inspecting an (E) slot */}
+            {selectedCourse.electiveGroup && (
+              <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                <label
+                  htmlFor={`elective-panel-${selectedCourse.electiveGroup.id}`}
+                  className="block text-xs font-medium text-blue-800"
+                >
+                  {selectedCourse.electiveGroup.label}
+                </label>
+                <select
+                  id={`elective-panel-${selectedCourse.electiveGroup.id}`}
+                  value={selectedCourse.code}
+                  onChange={(e) =>
+                    onSelectElective(selectedCourse.electiveGroup!.id, e.target.value)
+                  }
+                  className="w-full h-9 px-2.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {selectedCourse.electiveGroup.options.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.code} · {opt.name}
+                      {opt.prerequisites.length > 0
+                        ? ` (Prerreq: ${opt.prerequisites.join(', ')})`
+                        : ' (Sin prerreq.)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Prerequisites check */}
             {selectedCourse.prerequisites.length > 0 && (

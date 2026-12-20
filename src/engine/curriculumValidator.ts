@@ -111,6 +111,16 @@ export function validateCurriculumJson(rawText: string): CurriculumValidationRes
     return { ok: false, errors, warnings };
   }
 
+  const totalCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+  const planPeriod =
+    typeof obj.planPeriod === 'string' && obj.planPeriod.trim()
+      ? obj.planPeriod.trim()
+      : 'Plan JSON';
+  const planVersion =
+    typeof obj.planVersion === 'string' && obj.planVersion.trim()
+      ? obj.planVersion.trim()
+      : `${planPeriod} · ${totalCredits} cr`;
+
   const dataset: CurriculumDataset = {
     id: typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `custom-${Date.now()}`,
     name: typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : 'Malla Personalizada',
@@ -118,10 +128,9 @@ export function validateCurriculumJson(rawText: string): CurriculumValidationRes
       typeof obj.institution === 'string' && obj.institution.trim()
         ? obj.institution.trim()
         : 'Universidad Importada',
-    planPeriod:
-      typeof obj.planPeriod === 'string' && obj.planPeriod.trim()
-        ? obj.planPeriod.trim()
-        : 'Plan JSON',
+    planPeriod,
+    planVersion,
+    isOfficial: false,
     courses,
   };
 

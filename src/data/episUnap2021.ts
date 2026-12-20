@@ -1,7 +1,7 @@
-import type { CurriculumDataset, EdgeMutation, PlannerConfig } from '../types/curriculum';
+import type { Course, CurriculumDataset, EdgeMutation, PlannerConfig } from '../types/curriculum';
 
 export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
-  maxCredits: 22,
+  maxCredits: 24,
   weights: {
     w1: 3.0,
     w2: 4.5,
@@ -10,12 +10,16 @@ export const DEFAULT_PLANNER_CONFIG: PlannerConfig = {
 };
 
 export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
-  id: 'epis-unap-2021-2025',
-  name: 'Ingeniería de Sistemas (EPIS)',
+  id: 'epis-unap-oficial-240',
+  name: 'Ingeniería de Sistemas — UNAP (Plan Oficial)',
   institution: 'Universidad Nacional del Altiplano – Puno',
-  planPeriod: 'Plan Curricular 2021–2025',
+  planPeriod: 'Plan Oficial 2021–2025',
+  planVersion: 'v2021-2025 · 240 cr',
+  isOfficial: true,
   courses: [
-    // CICLO I (24 créditos)
+    // =========================================================================
+    // CICLO I — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'EG101',
       name: 'Comprensión y Argumentación',
@@ -26,7 +30,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'EG102',
-      name: 'Pensamiento Racional y Ética',
+      name: 'Pensamiento racional y ética',
       cycle: 1,
       credits: 3,
       area: 'General',
@@ -34,7 +38,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'EG103',
-      name: 'Matemática Básica',
+      name: 'Matemática básica',
       cycle: 1,
       credits: 4,
       area: 'General',
@@ -42,7 +46,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'EG104',
-      name: 'Taller de Innovación y Emprendimiento',
+      name: 'Taller de Innovación y emprendimiento',
       cycle: 1,
       credits: 3,
       area: 'General',
@@ -58,7 +62,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'SIS201',
-      name: 'Pensamiento Computacional',
+      name: 'Pensamiento computacional',
       cycle: 1,
       credits: 3,
       area: 'Específico',
@@ -73,10 +77,12 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       prerequisites: [],
     },
 
-    // CICLO II (24 créditos)
+    // =========================================================================
+    // CICLO II — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'EG119',
-      name: 'Seguridad y Defensa Nacional',
+      name: 'Seguridad y defensa nacional',
       cycle: 2,
       credits: 4,
       area: 'General',
@@ -84,7 +90,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'EG116',
-      name: 'Actividades Físicas y Deportes',
+      name: 'Actividades físicas y deportes para la salud',
       cycle: 2,
       credits: 3,
       area: 'General',
@@ -92,10 +98,10 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'HUM203',
-      name: 'Inglés Básico',
+      name: 'Inglés básico',
       cycle: 2,
       credits: 3,
-      area: 'General',
+      area: 'Específico',
       prerequisites: [],
     },
     {
@@ -103,7 +109,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       name: 'Cálculo Diferencial',
       cycle: 2,
       credits: 4,
-      area: 'Específico',
+      area: 'General',
       prerequisites: ['EG103'],
     },
     {
@@ -111,12 +117,12 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       name: 'Física I',
       cycle: 2,
       credits: 4,
-      area: 'Específico',
+      area: 'General',
       prerequisites: ['EG103'],
     },
     {
       code: 'SIS204',
-      name: 'Programación Orientada a Objetos I',
+      name: 'Programación orientada a objetos I',
       cycle: 2,
       credits: 3,
       area: 'Específico',
@@ -131,10 +137,12 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       prerequisites: ['SIS201'],
     },
 
-    // CICLO III (24 créditos)
+    // =========================================================================
+    // CICLO III — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'SIS206',
-      name: 'Programación Orientada a Objetos II',
+      name: 'Programación orientada a objetos II',
       cycle: 3,
       credits: 4,
       area: 'Específico',
@@ -161,7 +169,7 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       name: 'Inglés Técnico',
       cycle: 3,
       credits: 3,
-      area: 'General',
+      area: 'Específico',
       prerequisites: ['HUM203'],
     },
     {
@@ -182,29 +190,55 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
     },
     {
       code: 'EG110',
-      name: 'Estadística General',
+      name: 'Estadística',
       cycle: 3,
       credits: 4,
       area: 'General',
       prerequisites: ['EG103'],
     },
 
-    // CICLO IV (22 créditos)
+    // =========================================================================
+    // CICLO IV — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'SIS210',
       name: 'Algoritmos y Estructuras de Datos',
       cycle: 4,
-      credits: 4,
+      credits: 5,
       area: 'Específico',
-      prerequisites: ['SIS206', 'SIS205'],
+      prerequisites: ['SIS206'],
+    },
+    {
+      code: 'SIS211',
+      name: 'Teoría de la Computación',
+      cycle: 4,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: ['SIS204'],
     },
     {
       code: 'SIS303',
       name: 'Base de Datos I',
       cycle: 4,
-      credits: 4,
+      credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS206'],
+      prerequisites: ['SIS204'],
+    },
+    {
+      code: 'MAT212',
+      name: 'Cálculo Vectorial',
+      cycle: 4,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: ['MAT209'],
+    },
+    {
+      code: 'MAT213',
+      name: 'Álgebra lineal',
+      cycle: 4,
+      credits: 4,
+      area: 'Específico',
+      prerequisites: ['EG103'],
     },
     {
       code: 'SIS304',
@@ -218,101 +252,113 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       code: 'SIS305',
       name: 'Arquitectura de Computadoras',
       cycle: 4,
-      credits: 4,
+      credits: 3,
       area: 'Especialidad',
       prerequisites: ['SIS301'],
     },
-    {
-      code: 'SIS211',
-      name: 'Álgebra Lineal y Geometría Analítica',
-      cycle: 4,
-      credits: 4,
-      area: 'Específico',
-      prerequisites: ['MAT209'],
-    },
-    {
-      code: 'SIS212',
-      name: 'Estadística Inferencial y Probabilidades',
-      cycle: 4,
-      credits: 3,
-      area: 'Específico',
-      prerequisites: ['EG110'],
-    },
 
-    // CICLO V (21 créditos)
+    // =========================================================================
+    // CICLO V — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'SIS214',
       name: 'Análisis y Diseño de Algoritmos',
       cycle: 5,
-      credits: 4,
+      credits: 5,
       area: 'Específico',
       prerequisites: ['SIS210'],
-    },
-    {
-      code: 'SIS215',
-      name: 'Sistemas Operativos',
-      cycle: 5,
-      credits: 4,
-      area: 'Específico',
-      prerequisites: ['SIS305', 'SIS210'],
     },
     {
       code: 'SIS306',
       name: 'Base de Datos II',
       cycle: 5,
-      credits: 4,
+      credits: 3,
       area: 'Especialidad',
       prerequisites: ['SIS303'],
     },
     {
       code: 'SIS307',
-      name: 'Ingeniería de Software I',
+      name: 'Ingeniería de Software',
       cycle: 5,
-      credits: 4,
+      credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS303', 'SIS304'],
+      prerequisites: ['SIS303'],
     },
     {
-      code: 'SIS217',
-      name: 'Métodos Numéricos',
+      code: 'SIS215',
+      name: 'Sistemas Operativos',
+      cycle: 5,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: ['SIS305'],
+    },
+    {
+      code: 'SIS216',
+      name: 'Compiladores',
       cycle: 5,
       credits: 3,
       area: 'Específico',
       prerequisites: ['SIS211'],
     },
     {
-      code: 'SIS213',
-      name: 'Investigación Operativa',
+      code: 'SIS217',
+      name: 'Métodos numéricos',
       cycle: 5,
-      credits: 2,
+      credits: 4,
       area: 'Específico',
-      prerequisites: ['SIS211', 'SIS212'],
+      prerequisites: ['EG103'],
+    },
+    {
+      code: 'SOC218',
+      name: 'Ideologías contemporáneas',
+      cycle: 5,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: [],
     },
 
-    // CICLO VI (21 créditos)
-    {
-      code: 'SIS216',
-      name: 'Compiladores y Teoría de la Computación',
-      cycle: 6,
-      credits: 4,
-      area: 'Específico',
-      prerequisites: ['SIS214'],
-    },
+    // =========================================================================
+    // CICLO VI — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'SIS308',
-      name: 'Sistemas de Comunicación de Datos',
+      name: 'Sistemas de Comunicación de datos',
       cycle: 6,
-      credits: 4,
+      credits: 3,
       area: 'Especialidad',
       prerequisites: ['SIS215'],
     },
     {
+      code: 'SIS219',
+      name: 'Programación Competitiva',
+      cycle: 6,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: ['SIS214'],
+    },
+    {
+      code: 'SIS220',
+      name: 'Estructuras de Datos Avanzadas',
+      cycle: 6,
+      credits: 5,
+      area: 'Específico',
+      prerequisites: ['SIS214'],
+    },
+    {
       code: 'SIS309',
-      name: 'Ingeniería de Software II',
+      name: 'Sistemas de Información',
+      cycle: 6,
+      credits: 3,
+      area: 'Especialidad',
+      prerequisites: ['SIS303'],
+    },
+    {
+      code: 'SIS221',
+      name: 'Investigación de Operaciones',
       cycle: 6,
       credits: 4,
-      area: 'Especialidad',
-      prerequisites: ['SIS307', 'SIS306'],
+      area: 'Específico',
+      prerequisites: [],
     },
     {
       code: 'SIS222',
@@ -320,50 +366,20 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       cycle: 6,
       credits: 3,
       area: 'Específico',
-      prerequisites: ['SIS307'],
+      prerequisites: [],
     },
     {
       code: 'SIS223',
-      name: 'Teoría y Ciencia de Sistemas',
+      name: 'Teoría y ciencia de sistemas',
       cycle: 6,
       credits: 3,
       area: 'Específico',
       prerequisites: ['SIS202'],
     },
-    {
-      code: 'SIS218',
-      name: 'Arquitectura de Software',
-      cycle: 6,
-      credits: 3,
-      area: 'Especialidad',
-      prerequisites: ['SIS214', 'SIS307'],
-    },
 
-    // CICLO VII (22 créditos)
-    {
-      code: 'SIS311',
-      name: 'Inteligencia Artificial',
-      cycle: 7,
-      credits: 4,
-      area: 'Especialidad',
-      prerequisites: ['SIS214', 'SIS212'],
-    },
-    {
-      code: 'SIS225',
-      name: 'Computación Paralela y Distribuida',
-      cycle: 7,
-      credits: 4,
-      area: 'Específico',
-      prerequisites: ['SIS216', 'SIS215'],
-    },
-    {
-      code: 'SIS312',
-      name: 'Administración de Redes y Comunicaciones',
-      cycle: 7,
-      credits: 3,
-      area: 'Especialidad',
-      prerequisites: ['SIS308'],
-    },
+    // =========================================================================
+    // CICLO VII — 24 créditos (7 cursos)
+    // =========================================================================
     {
       code: 'SIS310',
       name: 'Interacción Humano Computador',
@@ -376,9 +392,17 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       code: 'SIS224',
       name: 'Lenguajes de Programación',
       cycle: 7,
+      credits: 4,
+      area: 'Específico',
+      prerequisites: ['SIS211'],
+    },
+    {
+      code: 'SIS225',
+      name: 'Computación Paralela y Distribuida',
+      cycle: 7,
       credits: 3,
       area: 'Específico',
-      prerequisites: ['SIS216'],
+      prerequisites: ['SIS214', 'SIS308'],
     },
     {
       code: 'SIS226',
@@ -386,33 +410,51 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       cycle: 7,
       credits: 3,
       area: 'Específico',
-      prerequisites: ['SIS217', 'SIS210'],
+      prerequisites: ['SIS220'],
+    },
+    {
+      code: 'SIS311',
+      name: 'Inteligencia Artificial',
+      cycle: 7,
+      credits: 5,
+      area: 'Especialidad',
+      prerequisites: ['SIS220'],
     },
     {
       code: 'SIS227',
-      name: 'Gestión de Tecnologías de Información',
+      name: 'Programación de Video Juegos',
       cycle: 7,
-      credits: 2,
+      credits: 3,
+      area: 'Específico',
+      prerequisites: ['SIS214'],
+    },
+    {
+      code: 'SIS312',
+      name: 'Administración de Sistemas de Comunicación de Datos',
+      cycle: 7,
+      credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS222'],
+      prerequisites: ['SIS308'],
     },
 
-    // CICLO VIII (22 créditos)
+    // =========================================================================
+    // CICLO VIII — 24 créditos (7 cursos)
+    // =========================================================================
     {
-      code: 'SIS231',
-      name: 'Investigación en Ingeniería de Sistemas',
+      code: 'SIS228',
+      name: 'Formación de Empresas de Base Tecnológica',
       cycle: 8,
-      credits: 4,
+      credits: 3,
       area: 'Específico',
-      prerequisites: ['SIS225', 'SIS311'],
+      prerequisites: ['EG104'],
     },
     {
-      code: 'SIS315',
-      name: 'Redes Neuronales',
+      code: 'SIS229',
+      name: 'Formulación y gestión de proyectos',
       cycle: 8,
-      credits: 4,
-      area: 'Especialidad',
-      prerequisites: ['SIS311'],
+      credits: 3,
+      area: 'Específico',
+      prerequisites: [],
     },
     {
       code: 'SIS313',
@@ -420,23 +462,23 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       cycle: 8,
       credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS312'],
+      prerequisites: [],
     },
     {
       code: 'SIS314',
-      name: 'Internet de las Cosas (IoT)',
+      name: 'Internet de las Cosas',
       cycle: 8,
       credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS308', 'SIS305'],
+      prerequisites: [],
     },
     {
-      code: 'SIS229',
-      name: 'Formulación y Gestión de Proyectos',
+      code: 'SIS315',
+      name: 'Redes Neuronales',
       cycle: 8,
-      credits: 3,
-      area: 'Específico',
-      prerequisites: ['SIS309', 'SIS222'],
+      credits: 5,
+      area: 'Especialidad',
+      prerequisites: ['SIS311'],
     },
     {
       code: 'SIS230',
@@ -444,18 +486,20 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       cycle: 8,
       credits: 3,
       area: 'Específico',
-      prerequisites: ['SIS223', 'SIS213'],
+      prerequisites: ['SIS223'],
     },
     {
-      code: 'SIS228',
-      name: 'Formación de Empresas de Base Tecnológica',
+      code: 'SIS231',
+      name: 'Investigación en Ingeniería de Sistemas',
       cycle: 8,
-      credits: 2,
+      credits: 4,
       area: 'Específico',
-      prerequisites: ['EG104', 'SIS227'],
+      prerequisites: [],
     },
 
-    // CICLO IX (21 créditos)
+    // =========================================================================
+    // CICLO IX — 24 créditos (7 cursos: 6 obligatorios + 1 Electivo de 5 cr)
+    // =========================================================================
     {
       code: 'SIS232',
       name: 'Proyecto de Tesis en Ingeniería de Sistemas',
@@ -465,89 +509,181 @@ export const EPIS_UNAP_2021_DATASET: CurriculumDataset = {
       prerequisites: ['SIS231'],
     },
     {
-      code: 'SIS320',
-      name: 'Aprendizaje de Máquina (Machine Learning)',
+      code: 'SIS316',
+      name: 'Auditoría en sistemas computacionales (E)',
       cycle: 9,
-      credits: 4,
+      credits: 5,
+      area: 'Especialidad',
+      prerequisites: ['SIS313'],
+      electiveGroup: {
+        id: 'ELECTIVO_IX',
+        label: 'Electivo Ciclo IX (elegir 1 de 3 · 5 cr)',
+        options: [
+          {
+            code: 'SIS316',
+            name: 'Auditoría en sistemas computacionales (E)',
+            prerequisites: ['SIS313'],
+          },
+          {
+            code: 'SIS317',
+            name: 'Tópicos en ciberseguridad I (E)',
+            prerequisites: [],
+          },
+          {
+            code: 'SIS318',
+            name: 'Tópicos en Sistemas de Información I (E)',
+            prerequisites: [],
+          },
+        ],
+      },
+    },
+    {
+      code: 'SIS319',
+      name: 'Aprendizaje Profundo',
+      cycle: 9,
+      credits: 3,
+      area: 'Especialidad',
+      prerequisites: ['SIS315'],
+    },
+    {
+      code: 'SIS320',
+      name: 'Aprendizaje de Máquina',
+      cycle: 9,
+      credits: 3,
+      area: 'Especialidad',
+      prerequisites: ['SIS315'],
+    },
+    {
+      code: 'SIS321',
+      name: 'Procesamiento de Lenguaje Natural',
+      cycle: 9,
+      credits: 3,
       area: 'Especialidad',
       prerequisites: ['SIS315'],
     },
     {
       code: 'SIS322',
-      name: 'Ciencia de Datos',
-      cycle: 9,
-      credits: 4,
-      area: 'Especialidad',
-      prerequisites: ['SIS306', 'SIS212'],
-    },
-    {
-      code: 'SIS316',
-      name: 'Auditoría en Sistemas Computacionales',
+      name: 'Ciencia de datos',
       cycle: 9,
       credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS313', 'SIS227'],
+      prerequisites: [],
     },
     {
-      code: 'SIS317',
-      name: 'Tópicos en Ciberseguridad',
+      code: 'SIS323',
+      name: 'Análisis de datos',
       cycle: 9,
       credits: 3,
       area: 'Especialidad',
-      prerequisites: ['SIS313'],
-    },
-    {
-      code: 'SIS318',
-      name: 'Tópicos en Sistemas de Información',
-      cycle: 9,
-      credits: 3,
-      area: 'Especialidad',
-      prerequisites: ['SIS229'],
+      prerequisites: [],
     },
 
-    // CICLO X (18 créditos)
+    // =========================================================================
+    // CICLO X — 24 créditos (7 cursos: 6 obligatorios + 1 Electivo de 4 cr)
+    // =========================================================================
     {
       code: 'SIS233',
-      name: 'Tesis Universitaria',
+      name: 'Tesis universitaria',
       cycle: 10,
-      credits: 5,
+      credits: 3,
       area: 'Específico',
       prerequisites: ['SIS232'],
     },
     {
-      code: 'SIS319',
-      name: 'Aprendizaje Profundo (Deep Learning)',
+      code: 'SIS234',
+      name: 'Práctica Pre-profesional',
+      cycle: 10,
+      credits: 2,
+      area: 'Específico',
+      prerequisites: [],
+    },
+    {
+      code: 'SIS324',
+      name: 'Arquitectura de la ciberseguridad y protección de la infraestructura crítica (E)',
       cycle: 10,
       credits: 4,
+      area: 'Especialidad',
+      prerequisites: [],
+      electiveGroup: {
+        id: 'ELECTIVO_X',
+        label: 'Electivo Ciclo X (elegir 1 de 3 · 4 cr)',
+        options: [
+          {
+            code: 'SIS324',
+            name: 'Arquitectura de la ciberseguridad y protección de la infraestructura crítica (E)',
+            prerequisites: [],
+          },
+          {
+            code: 'SIS325',
+            name: 'Tópicos en ciberseguridad II (E)',
+            prerequisites: [],
+          },
+          {
+            code: 'SIS326',
+            name: 'Tópicos en Sistemas de Información II (E)',
+            prerequisites: [],
+          },
+        ],
+      },
+    },
+    {
+      code: 'SIS327',
+      name: 'Sistemas de Recomendación',
+      cycle: 10,
+      credits: 4,
+      area: 'Especialidad',
+      prerequisites: ['SIS322'],
+    },
+    {
+      code: 'SIS328',
+      name: 'Visualización de datos',
+      cycle: 10,
+      credits: 3,
+      area: 'Especialidad',
+      prerequisites: ['SIS322'],
+    },
+    {
+      code: 'SIS329',
+      name: 'Visión Artificial',
+      cycle: 10,
+      credits: 5,
       area: 'Especialidad',
       prerequisites: ['SIS320'],
     },
     {
-      code: 'SIS321',
-      name: 'Procesamiento de Lenguaje Natural',
+      code: 'SIS330',
+      name: 'Robótica',
       cycle: 10,
       credits: 3,
       area: 'Especialidad',
       prerequisites: ['SIS320'],
     },
-    {
-      code: 'SIS323',
-      name: 'Prácticas Preprofesionales',
-      cycle: 10,
-      credits: 4,
-      area: 'Especialidad',
-      prerequisites: ['SIS318', 'SIS316'],
-    },
-    {
-      code: 'SIS234',
-      name: 'Ética Profesional y Legislación Informática',
-      cycle: 10,
-      credits: 2,
-      area: 'General',
-      prerequisites: ['EG102'],
-    },
   ],
 };
+
+/**
+ * Resolves elective slots using the student's chosen elective codes so the DAG
+ * always has exactly one active course per elective group (24 cr/cycle, 240 cr total).
+ */
+export function resolveElectiveCourses(
+  courses: Course[],
+  selectedElectives: Record<string, string>,
+): Course[] {
+  return courses.map((course) => {
+    if (!course.electiveGroup) return course;
+    const chosenCode = selectedElectives[course.electiveGroup.id];
+    const match =
+      course.electiveGroup.options.find((opt) => opt.code === chosenCode) ??
+      course.electiveGroup.options[0];
+    if (!match) return course;
+    return {
+      ...course,
+      code: match.code,
+      name: match.name,
+      prerequisites: match.prerequisites,
+    };
+  });
+}
 
 export const DEMO_CYCLE_PRESETS: EdgeMutation[] = [
   {
@@ -563,10 +699,10 @@ export const DEMO_CYCLE_PRESETS: EdgeMutation[] = [
     label: 'Ciclo en rama desconectada de idiomas (HUM207 ↔ HUM203)',
   },
   {
-    id: 'preset-thesis-cycle',
-    from: 'SIS233',
-    to: 'SIS231',
-    label: 'Ciclo en línea de titulación (SIS233 → SIS231 → SIS232 → SIS233)',
+    id: 'preset-ai-cycle',
+    from: 'SIS329',
+    to: 'SIS311',
+    label: 'Ciclo en línea de Inteligencia Artificial (SIS329 → SIS311 → SIS315 → SIS320 → SIS329)',
   },
 ];
 

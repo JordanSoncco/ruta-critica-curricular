@@ -37,6 +37,7 @@ interface CurriculumMapProps {
   onCycleStatus: (code: string) => void;
   onToggleCycleApproved: (cycle: number) => void;
   onApproveUpToCycle: (cycle: number) => void;
+  onSelectElective: (groupId: string, optionCode: string) => void;
   onResetAll: () => void;
 }
 
@@ -57,6 +58,7 @@ export function CurriculumMap({
   onCycleStatus,
   onToggleCycleApproved,
   onApproveUpToCycle,
+  onSelectElective,
   onResetAll,
 }: CurriculumMapProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -589,6 +591,32 @@ export function CurriculumMap({
                               {slackLabel}
                             </div>
                           </button>
+
+                          {/* Interactive selector for official Elective (E) slots */}
+                          {course.electiveGroup && (
+                            <div className="mt-2 pt-1.5 border-t border-slate-200/70">
+                              <label
+                                htmlFor={`elective-card-${course.electiveGroup.id}`}
+                                className="block text-[10px] font-medium text-blue-700 mb-1"
+                              >
+                                Electivo (1 de {course.electiveGroup.options.length})
+                              </label>
+                              <select
+                                id={`elective-card-${course.electiveGroup.id}`}
+                                value={course.code}
+                                onChange={(e) =>
+                                  onSelectElective(course.electiveGroup!.id, e.target.value)
+                                }
+                                className="w-full h-7 px-1.5 text-[11px] font-mono text-slate-800 bg-white border border-slate-300 rounded focus-visible:outline-2 focus-visible:outline-blue-600"
+                              >
+                                {course.electiveGroup.options.map((opt) => (
+                                  <option key={opt.code} value={opt.code}>
+                                    {opt.code} — {opt.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
 
                           {/* Dedicated status toggle button */}
                           <div className="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-1">

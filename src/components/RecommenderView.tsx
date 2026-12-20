@@ -85,7 +85,7 @@ export function RecommenderView({
             id="slider-max-credits"
             type="range"
             min={12}
-            max={28}
+            max={30}
             step={1}
             value={config.maxCredits}
             onChange={(e) =>
@@ -95,8 +95,8 @@ export function RecommenderView({
           />
           <div className="flex justify-between text-[11px] font-mono text-slate-400">
             <span>12 cr</span>
-            <span>22 cr (Estándar UNAP)</span>
-            <span>28 cr</span>
+            <span>24 cr (Plan oficial UNAP)</span>
+            <span>30 cr</span>
           </div>
         </div>
 

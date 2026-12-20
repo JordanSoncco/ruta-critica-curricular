@@ -4,10 +4,12 @@ import {
   DEFAULT_PLANNER_CONFIG,
   EPIS_UNAP_2021_DATASET,
   ROMAN_CYCLES,
+  resolveElectiveCourses,
 } from './data/episUnap2021';
 import { applyEdgeMutations } from './engine/graphAlgorithms';
 import { analyzeCurriculum, simulateWhatIfFailure } from './engine/recommender';
 import { TopBar, type AppView } from './components/TopBar';
+import { ProgramSelectorBar } from './components/ProgramSelectorBar';
 import { KpiStrip } from './components/KpiStrip';
 import { CurriculumMap } from './components/CurriculumMap';
 import { CourseSimulatorPanel } from './components/CourseSimulatorPanel';
@@ -22,9 +24,11 @@ import type {
   PlannerConfig,
 } from './types/curriculum';
 
-const STORAGE_STATUSES_KEY = 'epis_unap_statuses_v1';
-const STORAGE_CONFIG_KEY = 'epis_unap_config_v1';
-const STORAGE_DATASET_KEY = 'epis_unap_dataset_v1';
+const STORAGE_STATUSES_KEY = 'epis_unap_statuses_by_career_v2';
+const STORAGE_CONFIG_KEY = 'epis_unap_config_v2';
+const STORAGE_CUSTOM_CAREERS_KEY = 'epis_unap_custom_careers_v2';
+const STORAGE_ACTIVE_CAREER_KEY = 'epis_unap_active_career_v2';
+const STORAGE_ELECTIVES_KEY = 'epis_unap_electives_by_career_v2';
 
 function readStoredJson<T>(key: string, fallback: T): T {
   try {
@@ -38,12 +42,18 @@ function readStoredJson<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>('malla');
-  const [dataset, setDataset] = useState<CurriculumDataset>(() =>
-    readStoredJson<CurriculumDataset>(STORAGE_DATASET_KEY, EPIS_UNAP_2021_DATASET),
+  const [customCareers, setCustomCareers] = useState<CurriculumDataset[]>(() =>
+    readStoredJson<CurriculumDataset[]>(STORAGE_CUSTOM_CAREERS_KEY, []),
   );
-  const [statuses, setStatuses] = useState<Record<string, CourseStatus>>(() =>
-    readStoredJson<Record<string, CourseStatus>>(STORAGE_STATUSES_KEY, {}),
+  const [activeCareerId, setActiveCareerId] = useState<string>(() =>
+    readStoredJson<string>(STORAGE_ACTIVE_CAREER_KEY, EPIS_UNAP_2021_DATASET.id),
   );
+  const [statusesByCareer, setStatusesByCareer] = useState<
+    Record<string, Record<string, CourseStatus>>
+  >(() => readStoredJson<Record<string, Record<string, CourseStatus>>>(STORAGE_STATUSES_KEY, {}));
+  const [electivesByCareer, setElectivesByCareer] = useState<
+    Record<string, Record<string, string>>
+  >(() => readStoredJson<Record<string, Record<string, string>>>(STORAGE_ELECTIVES_KEY, {}));
   const [config, setConfig] = useState<PlannerConfig>(() =>
     readStoredJson<PlannerConfig>(STORAGE_CONFIG_KEY, DEFAULT_PLANNER_CONFIG),
   );
@@ -52,6 +62,41 @@ export default function App() {
   const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const careers = useMemo(
+    () => [EPIS_UNAP_2021_DATASET, ...customCareers],
+    [customCareers],
+  );
+
+  const dataset = useMemo(
+    () => careers.find((c) => c.id === activeCareerId) ?? EPIS_UNAP_2021_DATASET,
+    [careers, activeCareerId],
+  );
+
+  const statuses = useMemo(
+    () => statusesByCareer[dataset.id] ?? {},
+    [statusesByCareer, dataset.id],
+  );
+
+  const selectedElectives = useMemo(
+    () => electivesByCareer[dataset.id] ?? {},
+    [electivesByCareer, dataset.id],
+  );
+
+  const setStatuses = useCallback(
+    (
+      updater:
+        | Record<string, CourseStatus>
+        | ((prev: Record<string, CourseStatus>) => Record<string, CourseStatus>),
+    ) => {
+      setStatusesByCareer((all) => {
+        const current = all[dataset.id] ?? {};
+        const next = typeof updater === 'function' ? updater(current) : updater;
+        return { ...all, [dataset.id]: next };
+      });
+    },
+    [dataset.id],
+  );
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -65,11 +110,19 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_STATUSES_KEY, JSON.stringify(statuses));
+      window.localStorage.setItem(STORAGE_STATUSES_KEY, JSON.stringify(statusesByCareer));
     } catch {
       // Ignore storage quota issues in private browsing
     }
-  }, [statuses]);
+  }, [statusesByCareer]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_ELECTIVES_KEY, JSON.stringify(electivesByCareer));
+    } catch {
+      // Ignore
+    }
+  }, [electivesByCareer]);
 
   useEffect(() => {
     try {
@@ -81,15 +134,33 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_DATASET_KEY, JSON.stringify(dataset));
+      window.localStorage.setItem(STORAGE_CUSTOM_CAREERS_KEY, JSON.stringify(customCareers));
     } catch {
       // Ignore
     }
-  }, [dataset]);
+  }, [customCareers]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_ACTIVE_CAREER_KEY, JSON.stringify(activeCareerId));
+    } catch {
+      // Ignore
+    }
+  }, [activeCareerId]);
+
+  const resolvedCourses = useMemo(
+    () => resolveElectiveCourses(dataset.courses, selectedElectives),
+    [dataset.courses, selectedElectives],
+  );
 
   const effectiveCourses = useMemo(
-    () => applyEdgeMutations(dataset.courses, edgeMutations),
-    [dataset.courses, edgeMutations],
+    () => applyEdgeMutations(resolvedCourses, edgeMutations),
+    [resolvedCourses, edgeMutations],
+  );
+
+  const totalCycles = useMemo(
+    () => Math.max(1, ...effectiveCourses.map((c) => c.cycle)),
+    [effectiveCourses],
   );
 
   const analysis = useMemo(
@@ -110,18 +181,56 @@ export default function App() {
     return simulateWhatIfFailure(effectiveCourses, statuses, config, activeSelectedCode);
   }, [effectiveCourses, statuses, config, activeSelectedCode, analysis.valid]);
 
-  const handleCycleStatus = useCallback((code: string) => {
-    setStatuses((prev) => {
-      const curr = prev[code] ?? 'pending';
-      const next: CourseStatus =
-        curr === 'pending' ? 'approved' : curr === 'approved' ? 'failed' : 'pending';
-      return { ...prev, [code]: next };
-    });
-  }, []);
+  const handleCycleStatus = useCallback(
+    (code: string) => {
+      setStatuses((prev) => {
+        const curr = prev[code] ?? 'pending';
+        const next: CourseStatus =
+          curr === 'pending' ? 'approved' : curr === 'approved' ? 'failed' : 'pending';
+        return { ...prev, [code]: next };
+      });
+    },
+    [setStatuses],
+  );
 
-  const handleSetCourseStatus = useCallback((code: string, nextStatus: CourseStatus) => {
-    setStatuses((prev) => ({ ...prev, [code]: nextStatus }));
-  }, []);
+  const handleSetCourseStatus = useCallback(
+    (code: string, nextStatus: CourseStatus) => {
+      setStatuses((prev) => ({ ...prev, [code]: nextStatus }));
+    },
+    [setStatuses],
+  );
+
+  const handleSelectElective = useCallback(
+    (groupId: string, newCode: string) => {
+      const slotCourse = dataset.courses.find((c) => c.electiveGroup?.id === groupId);
+      const oldCodes = slotCourse?.electiveGroup?.options.map((o) => o.code) ?? [];
+
+      setElectivesByCareer((all) => ({
+        ...all,
+        [dataset.id]: { ...(all[dataset.id] ?? {}), [groupId]: newCode },
+      }));
+
+      // Preserve existing status when switching among the 3 elective options
+      setStatuses((prev) => {
+        const existingCode = oldCodes.find((code) => prev[code] && prev[code] !== 'pending');
+        if (!existingCode || existingCode === newCode) return prev;
+        const next = { ...prev };
+        next[newCode] = prev[existingCode];
+        delete next[existingCode];
+        return next;
+      });
+
+      if (selectedCourseCode && oldCodes.includes(selectedCourseCode)) {
+        setSelectedCourseCode(newCode);
+      }
+
+      const opt = slotCourse?.electiveGroup?.options.find((o) => o.code === newCode);
+      if (opt) {
+        showToast(`Electivo actualizado a ${opt.code}: ${opt.name}`);
+      }
+    },
+    [dataset.courses, dataset.id, selectedCourseCode, setStatuses, showToast],
+  );
 
   const handleToggleCycleApproved = useCallback(
     (cycleNum: number) => {
@@ -218,21 +327,48 @@ export default function App() {
 
   const handleLoadDataset = useCallback(
     (nextDataset: CurriculumDataset) => {
-      setDataset(nextDataset);
-      setStatuses({});
+      setCustomCareers((prev) => {
+        const filtered = prev.filter((c) => c.id !== nextDataset.id);
+        return [...filtered, nextDataset];
+      });
+      setActiveCareerId(nextDataset.id);
       setEdgeMutations([]);
       setSelectedCourseCode(nextDataset.courses[0]?.code ?? null);
-      showToast(`Malla "${nextDataset.name}" cargada correctamente.`);
+      showToast(`Carrera "${nextDataset.name}" agregada y seleccionada.`);
     },
     [showToast],
   );
 
+  const handleSelectCareer = useCallback(
+    (careerId: string) => {
+      const target = careers.find((c) => c.id === careerId);
+      if (!target) return;
+      setActiveCareerId(target.id);
+      setEdgeMutations([]);
+      setSelectedCourseCode(target.courses[0]?.code ?? null);
+      showToast(`Plan activo: ${target.name}`);
+    },
+    [careers, showToast],
+  );
+
+  const handleDeleteCustomCareer = useCallback(
+    (careerId: string) => {
+      setCustomCareers((prev) => prev.filter((c) => c.id !== careerId));
+      if (activeCareerId === careerId) {
+        setActiveCareerId(EPIS_UNAP_2021_DATASET.id);
+        setEdgeMutations([]);
+        setSelectedCourseCode('SIS201');
+      }
+      showToast('Plan personalizado eliminado.');
+    },
+    [activeCareerId, showToast],
+  );
+
   const handleRestoreOfficialDataset = useCallback(() => {
-    setDataset(EPIS_UNAP_2021_DATASET);
-    setStatuses({});
+    setActiveCareerId(EPIS_UNAP_2021_DATASET.id);
     setEdgeMutations([]);
     setSelectedCourseCode('SIS201');
-    showToast('Malla oficial EPIS–UNAP 2021–2025 restaurada.');
+    showToast('Plan oficial EPIS–UNAP (240 créditos) activado.');
   }, [showToast]);
 
   const handleSelectView = useCallback((nextView: AppView) => {
@@ -256,6 +392,17 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Multi-Career Switcher & Plan Version Bar */}
+        <ProgramSelectorBar
+          careers={careers}
+          activeCareer={dataset}
+          totalCredits={analysis.summary.totalCredits}
+          totalCycles={totalCycles}
+          onSelectCareer={handleSelectCareer}
+          onOpenImportCareer={() => handleSelectView('integridad')}
+          onDeleteCustomCareer={handleDeleteCustomCareer}
+        />
+
         {/* Institutional Context Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -333,6 +480,7 @@ export default function App() {
                 onCycleStatus={handleCycleStatus}
                 onToggleCycleApproved={handleToggleCycleApproved}
                 onApproveUpToCycle={handleApproveUpToCycle}
+                onSelectElective={handleSelectElective}
                 onResetAll={handleResetAll}
               />
               <CourseSimulatorPanel
@@ -344,7 +492,8 @@ export default function App() {
                 onSelectCourse={setSelectedCourseCode}
                 onSetCourseStatus={handleSetCourseStatus}
                 onApprovePrerequisites={handleApprovePrerequisites}
-                onGoToRecommender={() => setActiveView('recomendador')}
+                onSelectElective={handleSelectElective}
+                onGoToRecommender={() => handleSelectView('recomendador')}
               />
             </div>
 

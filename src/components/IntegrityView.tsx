@@ -362,7 +362,7 @@ export function IntegrityView({
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-700 hover:text-blue-800"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Volver a EPIS–UNAP 2021–2025</span>
+                <span>Volver a EPIS–UNAP (Plan Oficial 240 cr)</span>
               </button>
             )}
           </div>
